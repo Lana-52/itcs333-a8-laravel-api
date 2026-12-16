@@ -7,30 +7,81 @@ use Illuminate\Http\Request;
 
 class ItemController extends Controller
 {
-    // TODO: implement the five REST actions per the README contract.
-
+    // GET /api/items
     public function index()
     {
-        return response()->json(['error' => 'not implemented'], 501);
+        $items = Item::all();
+
+        return response()->json([
+            'data' => $items
+        ], 200);
     }
 
+    // POST /api/items
     public function store(Request $request)
     {
-        return response()->json(['error' => 'not implemented'], 501);
+        $validated = $request->validate([
+            'name' => 'required|string',
+            'price' => 'required|numeric|min:0',
+            'stock' => 'required|integer|min:0'
+        ]);
+
+        $item = Item::create($validated);
+
+        return response()->json($item, 201);
     }
 
-    public function show(string $id)
+    // GET /api/items/{id}
+    public function show($id)
     {
-        return response()->json(['error' => 'not implemented'], 501);
+        $item = Item::find($id);
+
+        if (!$item) {
+            return response()->json([
+                'message' => 'Item not found'
+            ], 404);
+        }
+
+        return response()->json($item, 200);
     }
 
-    public function update(Request $request, string $id)
+    // PUT /api/items/{id}
+    public function update(Request $request, $id)
     {
-        return response()->json(['error' => 'not implemented'], 501);
+        $item = Item::find($id);
+
+        if (!$item) {
+            return response()->json([
+                'message' => 'Item not found'
+            ], 404);
+        }
+
+        $validated = $request->validate([
+            'name' => 'required|string',
+            'price' => 'required|numeric|min:0',
+            'stock' => 'required|integer|min:0'
+        ]);
+
+        $item->update($validated);
+
+        return response()->json($item, 200);
     }
 
-    public function destroy(string $id)
+    // DELETE /api/items/{id}
+    public function destroy($id)
     {
-        return response()->json(['error' => 'not implemented'], 501);
+        $item = Item::find($id);
+
+        if (!$item) {
+            return response()->json([
+                'message' => 'Item not found'
+            ], 404);
+        }
+
+        $item->delete();
+
+        return response()->json([
+            'message' => 'Item deleted successfully'
+        ], 200);
     }
 }
